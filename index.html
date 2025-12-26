@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memory Angka</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        background-color: #f0f0f0;
+        flex-direction: column;
+        position: relative;
+    }
+    #game {
+        display: grid;
+        grid-template-columns: repeat(4, 80px);
+        grid-template-rows: repeat(4, 80px);
+        gap: 10px;
+    }
+    .cell {
+        background-color: #fff;
+        border: 2px solid #333;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 24px;
+        cursor: pointer;
+        user-select: none;
+        transition: 0.3s;
+    }
+    .correct {
+        background-color: #8bc34a;
+        color: #fff;
+    }
+    .wrong {
+        background-color: #f44336;
+        color: #fff;
+    }
+    #info {
+        margin-bottom: 20px;
+        text-align: center;
+        font-size: 20px;
+    }
+    #copyright {
+        position: absolute;
+        bottom: 10px;
+        font-size: 14px;
+        color: #555;
+    }
+</style>
+</head>
+<body>
+
+<div id="info">
+    Level: <span id="level">1</span> | Klik angka urut: <span id="next">1</span> | Skor: <span id="score">0</span>
+</div>
+
+<div id="game"></div>
+
+<div id="copyright">© Firman</div>
+
+<script>
+const gridSize = 4;
+let level = 1;
+let score = 0;
+let nextNumber = 1;
+let clickable = false;
+
+const game = document.getElementById('game');
+const nextEl = document.getElementById('next');
+const scoreEl = document.getElementById('score');
+const levelEl = document.getElementById('level');
+
+function shuffleArray(arr) {
+    return arr.sort(() => Math.random() - 0.5);
+}
+
+function createGrid() {
+    game.innerHTML = '';
+    nextNumber = 1;
+    nextEl.textContent = nextNumber;
+    levelEl.textContent = level;
+
+    const numbersCount = Math.min(level*2 + 4, gridSize*gridSize); // Level 1=6 angka, Level 2=8, dst
+    const numbers = [];
+    for(let i=1; i<=numbersCount; i++) numbers.push(i);
+    const nums = shuffleArray([...numbers]);
+
+    const cells = [];
+    for(let i=0;i<gridSize*gridSize;i++){
+        const cell = document.createElement('div');
+        cell.classList.add('cell');
+        if(i < nums.length){
+            cell.textContent = nums[i];
+            cell.dataset.number = nums[i];
+        } else {
+            cell.dataset.number = '';
+        }
+        cell.addEventListener('click', handleClick);
+        game.appendChild(cell);
+        cells.push(cell);
+    }
+
+    clickable = false; // Belum bisa diklik
+    setTimeout(() => {
+        cells.forEach(c => c.textContent = '');
+        clickable = true; // Sekarang bisa diklik
+    }, 3000); // 3 detik
+}
+
+function handleClick(e){
+    if(!clickable) return; // Belum bisa klik sebelum angka hilang
+
+    const cell = e.target;
+    const num = parseInt(cell.dataset.number);
+    if(num === nextNumber){
+        cell.classList.add('correct');
+        score += 10;
+        nextNumber++;
+        nextEl.textContent = nextNumber;
+
+        if(nextNumber > Math.min(level*2 + 4, gridSize*gridSize)){
+            alert('Level selesai! Naik level.');
+            level++;
+            createGrid();
+        }
+        scoreEl.textContent = score;
+    } else {
+        alert('Salah! Ulang level ini.');
+        createGrid();
+    }
+}
+
+createGrid();
+</script>
+
+</body>
+</html>
